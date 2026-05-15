@@ -16,6 +16,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Docker-registret kräver gemener i image-namnet
+      - name: Lowercase repository name
+        id: repo
+        run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       # 1. Logga in i GitHub Container Registry
       - name: Log in to the Container registry
         uses: docker/login-action@v3
@@ -32,5 +37,5 @@ jobs:
           push: true
           # Namnet blir ghcr.io/ditt-användarnamn/ditt-reponamn:latest
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/${{ steps.repo.outputs.name }}:latest
+            ghcr.io/${{ steps.repo.outputs.name }}:${{ github.sha }}
